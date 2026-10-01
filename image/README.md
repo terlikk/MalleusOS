@@ -1,55 +1,67 @@
-# Bootowalny obraz MalleusOS
+# Obraz USB MalleusOS
 
-Skrypt `build.sh` składa obraz pendrive'a, z którego MalleusOS
-startuje na dowolnym komputerze x86-64 — bez instalowania
-czegokolwiek na dysku.
+**Rozwojowy obraz Alpine Linux dla komputerów x86-64 z Legacy BIOS/CSM.**
 
-## Jak to działa
+[Powrót do projektu](../README.md) · [Skrypt budowania](build.sh)
 
-- **Alpine Linux w trybie "diskless"**: system ładuje się z pendrive'a
-  do pamięci RAM i tam żyje (overlay tmpfs). Wyłączenie prądu niczego
-  nie psuje, bo w czasie pracy nic nie pisze po nośniku systemowym.
-- **Partycja 1** (FAT32 `MALLEUS`): jądro, initramfs, pakiety Alpine
-  i nasza konfiguracja (`malleus.apkovl.tar.gz`) — w niej binarka
-  `malleus`, usługa OpenRC i sieć na DHCP.
-- **Partycja 2** (ext4 `malleus-data`): jedyne miejsce zapisu — baza
-  MalleusOS i obrazy/wolumeny Dockera. To tu mieszkają Twoje dane.
+## Zakres wsparcia
 
-Przy pierwszym uruchomieniu z dostępem do internetu system sam
-doinstalowuje Dockera i gita (nie ma ich na ISO Alpine).
+| Element | Obecny stan |
+| :--- | :--- |
+| Architektura | x86-64 / amd64 |
+| Rozruch | Legacy BIOS/CSM; brak konfiguracji UEFI |
+| Podstawa | Alpine Linux 3.21.3 w trybie diskless |
+| Rozmiar | 1536 MiB; partycja rozruchowa 900 MiB, reszta na dane |
+| Sieć | DHCP na `eth0`; inne nazwy interfejsów mogą wymagać dostosowania |
+| Dystrybucja | Obraz budowany lokalnie; workflow release publikuje binarki |
+
+Nie jest to obraz dla Raspberry Pi. Dla ARM64 użyj binarki MalleusOS na istniejącym 64-bitowym Linuksie.
+
+## Jak przechowywane są dane
+
+- Partycja FAT32 `MALLEUS` zawiera pliki rozruchowe Alpine i konfigurację `malleus.apkovl.tar.gz`.
+- System działa w RAM.
+- Partycja ext4 `malleus-data` jest montowana pod `/var/lib/malleus` i przechowuje bazę oraz dane Dockera.
+
+**Pendrive pozostaje nośnikiem danych podczas pracy.** Nie wyjmuj go z działającego serwera. Tryb RAM nie gwarantuje odporności SQLite i wolumenów na utratę zasilania; przed odłączeniem nośnika zamknij system.
+
+Skrypt startowy instaluje Docker i Git z repozytoriów Alpine, gdy nie znajduje Dockera. Ponieważ pakiety są instalowane w systemie działającym w RAM, sam skrypt nie gwarantuje ich zachowania po restarcie. Nie zakładaj, że internet będzie potrzebny tylko raz.
 
 ## Budowa
 
-Na Linuksie (może być WSL2), z zainstalowanym `syslinux`:
+Wymagany jest Linux z dostępem do urządzeń loop i montowania systemów plików, uprawnienia root oraz narzędzia: `wget`, `sfdisk`, `losetup`, `mkfs.vfat`, `mkfs.ext4`, `syslinux`, `tar`, `gzip`, `truncate`, `mount`, `umount` i `dd`. Skrypt oczekuje także pliku `mbr.bin` z pakietu syslinux. Kontener lub WSL2 wymagają osobnego sprawdzenia tych możliwości.
 
-```bash
-make web && make build-all      # binarki MalleusOS
-sudo sh image/build.sh          # → image/malleusos-amd64.img
+Z katalogu głównego repozytorium:
+
+```sh
+make web
+make build-all
+sudo sh image/build.sh
 ```
 
-## Wgranie i start
+Wynik: `image/malleusos-amd64.img`. Skrypt pobiera ISO Alpine, tworzy partycje i dodaje wcześniej zbudowaną binarkę. Używa katalogów roboczych `/mnt/malleus-*`; wykonuj budowę w przygotowanym środowisku.
 
-```bash
-lsblk                                          # znajdź pendrive (np. sdb)
-sudo dd if=image/malleusos-amd64.img of=/dev/sdX bs=4M status=progress
+## Wgranie na pendrive
+
+Sprawdź identyfikator urządzenia w `lsblk` i odmontuj jego partycje przed zapisem. Poniższe polecenie **nadpisuje cały wybrany nośnik**. `/dev/sdX` jest miejscem na właściwy identyfikator, a nie wartością do użycia bez zmian.
+
+```sh
+lsblk
+sudo dd if=image/malleusos-amd64.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-**Uwaga:** `dd` nadpisuje urządzenie bez pytania — sprawdź literę
-dwa razy.
+Wybierz rozruch USB w trybie Legacy/CSM. Po uruchomieniu sprawdź adres przydzielony przez DHCP i otwórz `http://ADRES-SERWERA:8443`. Adres `http://malleus.local` zależy dodatkowo od poprawnego działania proxy i mDNS. Ustaw hasło oraz sprawdź logi uruchomienia.
 
-Włóż pendrive w komputer, w BIOS/UEFI wybierz start z USB (tryb
-Legacy/CSM), poczekaj ~30 s i wejdź przeglądarką na
-`http://malleus.local` (albo adres IP z routera).
+## Test w maszynie wirtualnej
 
-## Test bez sprzętu
-
-```bash
-qemu-system-x86_64 -m 2048 -drive format=raw,file=image/malleusos-amd64.img
+```sh
+qemu-system-x86_64 -m 2048 \
+  -drive format=raw,file=image/malleusos-amd64.img \
+  -nic user,hostfwd=tcp::8443-:8443
 ```
 
-## Ograniczenia (na dziś)
+Jeżeli system wystartuje i otrzyma sieć, panel będzie dostępny na hoście pod `http://localhost:8443`. Test w QEMU nie zastępuje sprawdzenia rozruchu, sieci i trwałości danych na docelowym sprzęcie.
 
-- Tylko x86-64 i tylko start Legacy/CSM (UEFI — w planach).
-- Docker wymaga internetu przy pierwszym starcie.
-- Obraz ma stały rozmiar 1,5 GB — resztę pendrive'a można oddać
-  partycji danych (np. `growpart` + `resize2fs`).
+## Przed regularnym używaniem
+
+Sprawdź restart, dostępność Dockera, zachowanie danych aplikacji i możliwość odtworzenia kopii. Obraz ma stały rozmiar; dodatkowa pojemność pendrive’a nie jest automatycznie dodawana do partycji danych.
