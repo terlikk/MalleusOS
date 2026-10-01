@@ -1,147 +1,125 @@
-# MALLEUS·OS
+<div align="center">
 
-**Bootujesz z pendrive'a na dowolnym sprzęcie i zarządzasz serwerem
-z przeglądarki.**
+# MalleusOS
 
-MalleusOS to open-source'owy system zarządzania homelabem. Wgrywasz go na
-starego laptopa, mini-PC albo Raspberry Pi — i zamiast wieczorów w terminalu
-dostajesz ciemny panel w przeglądarce: metryki na żywo, kontenery Dockera
-jednym kliknięciem, katalog aplikacji (Jellyfin, Nextcloud, Pi-hole…)
-i tryb kiosku na wbudowany ekranik LCD.
+**Twój homelab, w jednej przeglądarce.**
 
-🌐 **Strona projektu:** https://malleus-os.vercel.app
+Panel dla serwerów Linux: metryki, kontenery i katalog aplikacji.
 
-![Zrzut ekranu panelu MalleusOS — wkrótce](docs/screenshot-placeholder.png)
-*(screenshot panelu pojawi się wraz z pierwszym wydaniem)*
+[Strona projektu](https://malleus-os.vercel.app) · [Wydania](https://github.com/terlikk/MalleusOS/releases) · [Obraz USB](image/README.md)
 
-## Co potrafi
+`Go` · `Svelte 5` · `Docker` · `SQLite`
 
-- **Metryki na żywo** — wykresy CPU, RAM, dysków, sieci i temperatur
-  odświeżane co sekundę, historia 15 min – 2 h, progi ostrzegawcze 70/90%.
-- **Kontenery jednym kliknięciem** — start, stop, restart i logi na żywo,
-  bez wpisywania komend.
-- **Katalog aplikacji** — Jellyfin (własny Netflix), Nextcloud (własna
-  chmura), Pi-hole (blokowanie reklam), Samba (dysk sieciowy), Uptime Kuma
-  (monitoring usług), Kiwix (Wikipedia offline) — instalacja jednym
-  kliknięciem, adresy w rodzaju `nazwa.malleus.local`.
-- **Własne szablony** — dowolna aplikacja z Docker Huba przez prosty
-  formularz w panelu; dostaje instalację, aktualizacje i kopie zapasowe
-  jak apki wbudowane (szablon ląduje jako YAML w `data/templates/`).
-- **Serwery gier** — Minecraft Java i Bedrock jednym kliknięciem;
-  panel od razu pokazuje adres, który znajomi wpisują w grze.
-  Znajomi spoza domu? Tunel playit.gg też stawia się z katalogu —
-  bez konfigurowania routera.
-- **Deploy własnych aplikacji** — wskazujesz repozytorium git albo ZIP,
-  serwer buduje i uruchamia projekt, logi budowania na żywo.
-- **Panel zamknięty na hasło** — logowanie od pierwszego uruchomienia.
-- **Aktualizacje jednym kliknięciem** — i aplikacji (nowy obraz,
-  dane zostają), i samego MalleusOS (panel wykrywa nowe wydanie).
-- **Kopie zapasowe** — dane każdej aplikacji do pobrania jako tar.gz.
-- **HTTPS** — flaga `-tls` włącza szyfrowanie z automatycznym
-  certyfikatem (samopodpisany — przeglądarka ostrzeże raz).
-- **Tryb kiosku** — widok metryk pod mały panoramiczny ekran LCD.
+</div>
 
-## Jak to działa
+---
 
-1. **Wgrywasz i włączasz** — MalleusOS startuje z pendrive'a na dowolnym
-   sprzęcie; niczego nie instalujesz na dysku.
-2. **Serwer ogarnia się sam** — jeden mały program czyta metryki prosto
-   z systemu i rozmawia z Dockerem, bez dodatkowych agentów i konfiguracji.
-3. **Ty otwierasz przeglądarkę** — panel pokazuje wszystko na żywo,
-   a aplikacje instalujesz kliknięciem.
+## Czym jest MalleusOS?
 
-## Czym się wyróżnia
+MalleusOS łączy backend Go i wbudowany panel Svelte w jednym pliku wykonywalnym. Uruchamiasz go na serwerze Linux, a homelabem zarządzasz z przeglądarki. Repozytorium zawiera również skrypt budowania obrazu USB opartego na Alpine Linux.
 
-- **Jeden plik, zero instalacji** — cały system to jedna mała binarka
-  (Intel/AMD i ARM).
-- **Działa bez internetu** — panel, wykresy i czcionki są wbudowane w środek.
-- **Lekki** — uciągnie go dziesięcioletni laptop i Raspberry Pi.
-- **Twoje dane zostają u Ciebie** — bez chmury, kont i telemetrii.
+**Dwa sposoby uruchomienia:**
 
-## Szybki start
+| Wariant | Obsługiwane środowisko | Wymagania |
+| :--- | :--- | :--- |
+| Binarka | Linux amd64 lub arm64, np. mini-PC albo Raspberry Pi z 64-bitowym Linuksem | Działający Docker do zarządzania aplikacjami; dostęp do jego socketu |
+| Obraz USB | x86-64, start Legacy BIOS/CSM | Samodzielne zbudowanie obrazu na Linuksie; internet do instalacji dodatkowych pakietów |
 
-```bash
-curl -LO https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64
+Obraz USB nie obsługuje obecnie UEFI ani Raspberry Pi. Wydania CI publikują binarki; nie należy zakładać, że zawierają gotowy obraz USB.
+
+## Funkcje
+
+| Obszar | Co zawiera kod |
+| :--- | :--- |
+| Monitoring | CPU, RAM, dyski, sieć i dostępne czujniki temperatury; aktualizacje przez SSE i historia do 2 h w API |
+| Kontenery | Lista, start, stop, restart, statystyki i logi Dockera |
+| Katalog | Szablony m.in. Jellyfin, Nextcloud, Pi-hole, Samba, Uptime Kuma, Kiwix i serwerów gier |
+| Własne aplikacje | Szablony YAML oraz budowanie projektów z repozytorium Git lub ZIP zawierającego Dockerfile |
+| Dane | Pobieranie archiwów tar.gz z wolumenów aplikacji katalogowych |
+| Aktualizacje | Pobieranie obrazów aplikacji i nowej binarki MalleusOS z GitHuba |
+| Sieć lokalna | Reverse proxy na porcie 80 i mDNS dla adresów `.malleus.local` |
+| Wyświetlanie | Panel przeglądarkowy oraz widok kiosku pod `/kiosk` |
+
+Dostępność aplikacji zależy od architektury ich obrazów Docker, wymaganych portów i konfiguracji konkretnego serwera.
+
+## Szybki start — istniejący Linux
+
+Potrzebujesz Linuksa amd64/arm64, `curl` i działającego Dockera. Dla wdrożeń z repozytorium potrzebny jest również Git. Wybierz binarkę zgodną z architekturą hosta.
+
+```sh
+# Linux amd64; na Linux arm64 zamień amd64 na arm64.
+curl -fLO https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64
 chmod +x malleus-linux-amd64
 sudo ./malleus-linux-amd64
 ```
 
-Potem otwórz w przeglądarce `http://adres-serwera:8443`.
-Na Raspberry Pi zamień `amd64` na `arm64`.
+Otwórz `http://ADRES-SERWERA:8443` i ustaw hasło. Domyślne uruchomienie korzysta z HTTP, mimo numeru portu 8443. Uprawnienia muszą pozwalać na dostęp do Dockera, zapis danych i — jeśli używasz proxy — nasłuch na porcie 80.
 
-## Architektura (w skrócie)
+Panel jest wbudowany w binarkę. Pobieranie obrazów, aktualizacji i treści z internetu wymaga połączenia z siecią; same lokalne metryki i panel nie wymagają zewnętrznej usługi.
 
-- Jedna statycznie skompilowana binarka Go (`malleus`) — backend i agent
-  metryk razem, bez CGO, kompilacja krzyżowa na amd64 i arm64.
-- Dashboard: Svelte 5 + Vite, wkompilowany w binarkę (`embed.FS`) —
-  całość działa offline.
-- Dane: SQLite w czystym Go (`modernc.org/sqlite`).
-- Live: SSE dla metryk i logów, WebSocket tylko dla terminala.
+## Konfiguracja
 
-## Struktura repozytorium
+| Flaga | Domyślnie | Znaczenie |
+| :--- | :--- | :--- |
+| `-addr` | `:8443` | Adres nasłuchu panelu i API |
+| `-data` | `data` | Zapisywalny katalog SQLite i szablonów |
+| `-docker-sock` | `/var/run/docker.sock` | Socket działającego Dockera |
+| `-interval` | `1s` | Interwał zbierania metryk |
+| `-proxy` | `:80` | Reverse proxy; `-proxy ""` wyłącza je |
+| `-mdns` | `true` | Rozgłaszanie nazw lokalnych |
+| `-tls` | `false` | HTTPS z certyfikatem samopodpisanym |
 
-| Katalog    | Zawartość                                        |
-|------------|--------------------------------------------------|
-| `/site`    | ta strona projektu (statyczna, deploy na Vercel) |
-| `/agent`   | zbieranie metryk z `/proc` i `/sys`              |
-| `/server`  | serwer HTTP, API, SSE                            |
-| `/web`     | dashboard Svelte (panel serwera)                 |
-| `/catalog` | szablony aplikacji do instalacji                 |
-| `/image`   | budowa bootowalnego obrazu                       |
-| `/tools`   | narzędzia developerskie                          |
+Nazwy `.malleus.local` zależą od obsługi mDNS w sieci i na urządzeniu klienta. Gdy nie działają, użyj adresu IP. Flaga `-tls` dotyczy panelu/API; nie zmienia automatycznie proxy na porcie 80 w proxy HTTPS.
 
-## Dla programistów
+## Aktualne ograniczenia
 
-Wymagany Go ≥ 1.24. Najważniejsze polecenia:
+- **Logowanie zależy od SQLite.** Jeśli otwarcie bazy się nie powiedzie, obecny kod uruchamia historię w pamięci i wyłącza uwierzytelnianie. Sprawdź zapisywalność katalogu danych i komunikaty przy starcie; nie wystawiaj tak uruchomionego panelu do internetu.
+- **Kopie są eksportem wolumenów.** Nie obejmują automatycznego przywracania ani gwarancji spójności danych aktywnej bazy. Zatrzymaj zapis lub użyj mechanizmu backupu danej aplikacji.
+- **Aktualizacja binarki wymaga testów na docelowym hoście.** Mechanizm pobiera plik z najnowszego wydania i podmienia program; kod nie weryfikuje podpisu ani sumy kontrolnej pobranego pliku.
+- **Obraz USB jest wariantem rozwojowym.** Ma stały rozmiar 1,5 GiB, startuje w Legacy/CSM, a Docker i Git są doinstalowywane przy starcie, gdy ich brakuje. Szczegóły: [dokumentacja obrazu](image/README.md).
+- **Stan danych wymaga ochrony.** System działający w RAM nie chroni zapisywanej partycji danych przed skutkami utraty zasilania.
 
-```bash
-make vet        # statyczna analiza kodu
-make web        # zbuduj panel WWW (wymaga Node ≥ 20)
-make build      # binarka na tę maszynę → bin/malleus
-make build-all  # kompilacja krzyżowa: amd64 + arm64
-make run        # zbuduj i uruchom (panel na :8443)
+## Rozwój
+
+Go ≥ 1.24, Node.js ≥ 20 oraz npm. Linux jest docelowym systemem działania metryk i integracji z Dockerem.
+
+```sh
+git clone https://github.com/terlikk/MalleusOS.git
+cd MalleusOS
+make web
+make build
+./bin/malleus -proxy "" -mdns=false
 ```
 
-Pełna binarka z panelem: `make web && make build`, potem
-`./bin/malleus` i otwórz `http://localhost:8443` w przeglądarce.
-Przy pierwszym uruchomieniu panel poprosi o ustawienie hasła.
-Do pracy nad samym panelem: `cd web && npm run dev` (Vite serwuje
-panel z podmianą na żywo, a zapytania `/api` przekazuje do
-działającej binarki).
+| Polecenie | Wynik |
+| :--- | :--- |
+| `make web` | Budowa panelu do `web/dist` |
+| `make build` | Binarka lokalna w `bin/malleus` |
+| `make build-all` | Binarki Linux amd64 i arm64 |
+| `make vet` | Statyczna analiza Go |
+| `make run` | Budowa backendu i start; panel wymaga wcześniejszego `make web` |
+| `make image` | Budowa obrazu USB; wymaga przygotowanych binarek i narzędzi systemowych |
 
-Tryb kiosku (wielkie metryki pod ekranik LCD): otwórz
-`http://adres-serwera:8443/kiosk`.
+Dla pracy nad frontendem: `cd web && npm run dev`. Vite przekazuje zapytania `/api` do backendu. Do pracy bez prawdziwego Dockera służy `go run ./tools/fakedocker`, a backend uruchamia się z `-docker-sock /tmp/fakedocker.sock`.
 
-Ładne adresy (`filmy.malleus.local` itd.): binarka ma w środku
-reverse proxy na porcie 80 i responder mDNS — na prawdziwym
-serwerze uruchom przez `sudo` (port 80), a nazwy w sieci lokalnej
-rozgłoszą się same. Sterowanie flagami: `-proxy ""` wyłącza proxy,
-`-mdns=false` wyłącza rozgłaszanie.
+<details>
+<summary><strong>Struktura i API</strong></summary>
 
-Development bez Dockera — atrapa udająca jego API:
+- `agent/` — metryki z Linuksa.
+- `server/` — HTTP API, SSE, logowanie, katalog i wdrożenia.
+- `docker/` — klient Docker Engine.
+- `storage/` — SQLite: historia, sesje i projekty.
+- `web/` — panel Svelte wbudowany w binarkę.
+- `catalog/` — definicje aplikacji.
+- `image/` — skrypt obrazu Alpine Linux.
+- `site/` — statyczna strona projektu.
 
-```bash
-go run ./tools/fakedocker &                     # socket /tmp/fakedocker.sock
-./bin/malleus -docker-sock /tmp/fakedocker.sock
-```
+`GET /api/v1/health` jest publicznym endpointem diagnostycznym. Metryki, historia, strumienie oraz zarządzanie aplikacjami wymagają sesji, gdy uwierzytelnianie jest aktywne.
 
-Wydanie nowej wersji robi się tagiem — CI zbuduje binarki
-i opublikuje Release samo: `git tag v0.1.0 && git push origin v0.1.0`.
+CI buduje panel i obie binarki oraz uruchamia `go vet`. Workflow wydania uruchamia się dla tagów `v*` lub ręcznie z zakładki Actions.
 
-Bootowalny obraz na pendrive'a (system w RAM, dane na osobnej
-partycji): `make image` — szczegóły i ograniczenia w
-[image/README.md](image/README.md).
+</details>
 
-Szybki test API:
+## License
 
-```bash
-curl localhost:8443/api/v1/health
-curl localhost:8443/api/v1/metrics
-curl "localhost:8443/api/v1/metrics/history?range=15m"
-curl -N localhost:8443/api/v1/stream   # strumień SSE, Ctrl+C przerywa
-```
-
-## Licencja
-
-[AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) — używaj, zmieniaj,
-udostępniaj dalej na tych samych zasadach.
+[AGPL-3.0](LICENSE).
