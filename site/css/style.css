@@ -110,9 +110,17 @@ a:hover { color: var(--cyan); }
 
 .hero-tagline {
   max-width: 34em;
-  margin: 1.5rem auto 2.4rem;
+  margin: 1.5rem auto 2rem;
   font-size: clamp(1.05rem, 2.5vw, 1.2rem);
   color: var(--text-dim);
+}
+
+/* Komenda od razu w hero — to ona jest "instalatorem" */
+.hero-terminal {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto 2.2rem;
+  text-align: left;
 }
 
 .hero-actions {

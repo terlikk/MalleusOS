@@ -50,24 +50,27 @@ async function wczytajNajnowszeWydanie() {
 // navigator.clipboard to nowoczesne API schowka (wymaga HTTPS
 // albo localhost — na Vercelu i przy podglądzie lokalnym działa).
 function ustawKopiowanie() {
-  const przycisk = document.getElementById("btn-copy");
-  const kod = document.getElementById("quickstart-code");
-  if (!przycisk || !kod) return;
+  // Każdy przycisk wskazuje w data-copy id bloku z komendą,
+  // więc ta sama obsługa działa w hero i w sekcji "Pobierz".
+  for (const przycisk of document.querySelectorAll(".btn-copy[data-copy]")) {
+    const kod = document.getElementById(przycisk.dataset.copy);
+    if (!kod) continue;
 
-  przycisk.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(kod.textContent.trim());
-      przycisk.textContent = "skopiowano ✓";
-      przycisk.classList.add("copied");
-      // Po 2 sekundach wracamy do stanu wyjściowego.
-      setTimeout(() => {
-        przycisk.textContent = "kopiuj";
-        przycisk.classList.remove("copied");
-      }, 2000);
-    } catch {
-      przycisk.textContent = "błąd :(";
-    }
-  });
+    przycisk.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(kod.textContent.trim());
+        przycisk.textContent = "skopiowano ✓";
+        przycisk.classList.add("copied");
+        // Po 2 sekundach wracamy do stanu wyjściowego.
+        setTimeout(() => {
+          przycisk.textContent = "kopiuj";
+          przycisk.classList.remove("copied");
+        }, 2000);
+      } catch {
+        przycisk.textContent = "błąd :(";
+      }
+    });
+  }
 }
 
 wczytajNajnowszeWydanie();

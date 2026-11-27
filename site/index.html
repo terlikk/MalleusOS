@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MalleusOS — zarządzaj serwerem z przeglądarki</title>
-  <meta name="description" content="MalleusOS: bootujesz z pendrive'a na dowolnym sprzęcie i zarządzasz homelabem z przeglądarki. Open source, AGPL-3.0.">
+  <title>MalleusOS — homelab w jednym pliku</title>
+  <meta name="description" content="MalleusOS: cały homelab w jednym pliku. Jedna komenda i masz panel w przeglądarce, kontenery i katalog aplikacji. Open source, AGPL-3.0.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -22,12 +22,17 @@
 
   <!-- ===== HERO ===== -->
   <header class="hero">
-    <!-- &nbsp; to spacja niełamliwa: "Z" nie zostanie samo w linii -->
-    <h1 class="hero-title">Twój serwer.<br>Z&nbsp;przeglądarki.</h1>
+    <h1 class="hero-title">Jeden plik.<br>Jedna komenda.<br>Twój homelab.</h1>
     <p class="hero-tagline">
-      Bootujesz z pendrive'a na dowolnym sprzęcie
-      i zarządzasz homelabem bez dotykania terminala.
+      Wklejasz jedną komendę na starym laptopie, mini-PC albo
+      Raspberry Pi i masz gotowy homelab z panelem w przeglądarce.
     </p>
+    <div class="terminal hero-terminal">
+      <pre><code id="hero-code">curl -fLo malleus https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64 \
+  &amp;&amp; chmod +x malleus &amp;&amp; sudo ./malleus</code></pre>
+      <button class="btn-copy" type="button" data-copy="hero-code"
+              aria-label="Skopiuj komendę do schowka">kopiuj</button>
+    </div>
     <div class="hero-actions">
       <a class="btn" href="#pobierz">Pobierz</a>
       <a class="hero-link" href="#funkcje">Zobacz, co potrafi ↓</a>
@@ -65,7 +70,7 @@
 
         <article class="feature">
           <h3>Deploy własnych aplikacji</h3>
-          <p>Wklejasz link do repozytorium git albo ZIP — serwer sam
+          <p>Wklejasz link do repozytorium git albo ZIP — MalleusOS sam
              zbuduje i uruchomi Twój projekt, a Ty oglądasz logi
              budowania na żywo.</p>
         </article>
@@ -85,8 +90,8 @@
 
       <p class="who">
         Dla każdego, kto ma starego laptopa, mini-PC albo Raspberry Pi
-        i chce mieć domowy serwer — bez spędzania wieczorów w terminalu.
-        Wgrywasz, włączasz, wchodzisz przeglądarką. Tyle.
+        i chce mieć własny homelab — bez spędzania wieczorów w terminalu.
+        Jedna komenda, a potem już tylko przeglądarka. Tyle.
       </p>
     </section>
 
@@ -139,7 +144,7 @@
 
         <article class="feature">
           <h3>Samba — dysk sieciowy</h3>
-          <p>Foldery serwera widoczne wprost w Windowsie i na Macu,
+          <p>Foldery z Twojego sprzętu widoczne wprost w Windowsie i na Macu,
              jak zwykły dysk.</p>
         </article>
 
@@ -182,14 +187,14 @@
 
       <ol class="steps">
         <li class="step">
-          <h3>Wgrywasz i włączasz</h3>
-          <p>MalleusOS startuje z pendrive'a na dowolnym sprzęcie —
-             laptopie, mini-PC, Raspberry Pi. Niczego nie instalujesz
-             na dysku.</p>
+          <h3>Wklejasz jedną komendę</h3>
+          <p>Pobiera jeden plik i od razu go uruchamia — na laptopie,
+             mini-PC albo Raspberry Pi z Linuksem i Dockerem.
+             Bez instalatora i bez konfiguracji.</p>
         </li>
         <li class="step">
-          <h3>Serwer ogarnia się sam</h3>
-          <p>Jeden mały program czyta metryki prosto z systemu
+          <h3>Homelab ogarnia się sam</h3>
+          <p>Ten jeden plik czyta metryki prosto z systemu
              i rozmawia z Dockerem. Bez dodatkowych agentów, baz
              i konfiguracji.</p>
         </li>
@@ -216,7 +221,7 @@
         <article class="feature">
           <h3>Działa w 100% bez internetu</h3>
           <p>Panel, wykresy, a nawet czcionki siedzą w środku binarki.
-             Serwer w piwnicy bez dostępu do sieci pokaże dokładnie
+             Sprzęt w piwnicy bez dostępu do sieci pokaże dokładnie
              to samo, co podłączony do światłowodu.</p>
         </article>
 
@@ -245,7 +250,7 @@
           <tbody>
             <tr>
               <th scope="row">Linux amd64</th>
-              <td>PC, laptop, serwer</td>
+              <td>PC, laptop, mini-PC</td>
               <td><a class="dl-link" id="dl-amd64"
                      href="https://github.com/terlikk/MalleusOS/releases"
                      rel="noopener">malleus-linux-amd64</a></td>
@@ -269,19 +274,19 @@
         Sprawdzam najnowsze wydanie…
       </p>
 
-      <p class="prose-lead">Albo trzy komendy w terminalu:</p>
+      <p class="prose-lead">Albo jedna komenda w terminalu:</p>
 
       <div class="terminal">
-        <pre><code id="quickstart-code">curl -LO https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64
-chmod +x malleus-linux-amd64
-sudo ./malleus-linux-amd64</code></pre>
-        <button class="btn-copy" id="btn-copy" type="button"
-                aria-label="Skopiuj komendy do schowka">kopiuj</button>
+        <pre><code id="quickstart-code">curl -fLo malleus https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64 \
+  &amp;&amp; chmod +x malleus &amp;&amp; sudo ./malleus</code></pre>
+        <button class="btn-copy" type="button" data-copy="quickstart-code"
+                aria-label="Skopiuj komendę do schowka">kopiuj</button>
       </div>
 
       <p class="prose-note">
-        Potem otwierasz <code>http://adres-serwera:8443</code> i panel jest
+        Potem otwierasz <code>http://adres-urządzenia:8443</code> i panel jest
         Twój. Na Raspberry Pi zamień <code>amd64</code> na <code>arm64</code>.
+        Potrzebny jest Linux z działającym Dockerem.
       </p>
     </section>
 

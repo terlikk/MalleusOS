@@ -2,9 +2,9 @@
 
 # MalleusOS
 
-**Twój homelab, w jednej przeglądarce.**
+**Jeden plik. Jedna komenda. Twój homelab.**
 
-Panel dla serwerów Linux: metryki, kontenery i katalog aplikacji.
+Homelab w jednym pliku: panel w przeglądarce, metryki, kontenery i katalog aplikacji.
 
 [Strona projektu](https://malleus-os.vercel.app) · [Wydania](https://github.com/terlikk/MalleusOS/releases) · [Obraz USB](image/README.md)
 
@@ -16,7 +16,7 @@ Panel dla serwerów Linux: metryki, kontenery i katalog aplikacji.
 
 ## Czym jest MalleusOS?
 
-MalleusOS łączy backend Go i wbudowany panel Svelte w jednym pliku wykonywalnym. Uruchamiasz go na serwerze Linux, a homelabem zarządzasz z przeglądarki. Repozytorium zawiera również skrypt budowania obrazu USB opartego na Alpine Linux.
+MalleusOS łączy backend Go i wbudowany panel Svelte w jednym pliku wykonywalnym. Uruchamiasz go jedną komendą na dowolnym sprzęcie z Linuksem, a homelabem zarządzasz z przeglądarki. Repozytorium zawiera również skrypt budowania obrazu USB opartego na Alpine Linux.
 
 **Dwa sposoby uruchomienia:**
 
@@ -40,20 +40,19 @@ Obraz USB nie obsługuje obecnie UEFI ani Raspberry Pi. Wydania CI publikują bi
 | Sieć lokalna | Reverse proxy na porcie 80 i mDNS dla adresów `.malleus.local` |
 | Wyświetlanie | Panel przeglądarkowy oraz widok kiosku pod `/kiosk` |
 
-Dostępność aplikacji zależy od architektury ich obrazów Docker, wymaganych portów i konfiguracji konkretnego serwera.
+Dostępność aplikacji zależy od architektury ich obrazów Docker, wymaganych portów i konfiguracji konkretnego urządzenia.
 
-## Szybki start — istniejący Linux
+## Szybki start — jedna komenda
 
 Potrzebujesz Linuksa amd64/arm64, `curl` i działającego Dockera. Dla wdrożeń z repozytorium potrzebny jest również Git. Wybierz binarkę zgodną z architekturą hosta.
 
 ```sh
 # Linux amd64; na Linux arm64 zamień amd64 na arm64.
-curl -fLO https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64
-chmod +x malleus-linux-amd64
-sudo ./malleus-linux-amd64
+curl -fLo malleus https://github.com/terlikk/MalleusOS/releases/latest/download/malleus-linux-amd64 \
+  && chmod +x malleus && sudo ./malleus
 ```
 
-Otwórz `http://ADRES-SERWERA:8443` i ustaw hasło. Domyślne uruchomienie korzysta z HTTP, mimo numeru portu 8443. Uprawnienia muszą pozwalać na dostęp do Dockera, zapis danych i — jeśli używasz proxy — nasłuch na porcie 80.
+Otwórz `http://ADRES-URZĄDZENIA:8443` i ustaw hasło. Domyślne uruchomienie korzysta z HTTP, mimo numeru portu 8443. Uprawnienia muszą pozwalać na dostęp do Dockera, zapis danych i — jeśli używasz proxy — nasłuch na porcie 80.
 
 Panel jest wbudowany w binarkę. Pobieranie obrazów, aktualizacji i treści z internetu wymaga połączenia z siecią; same lokalne metryki i panel nie wymagają zewnętrznej usługi.
 
